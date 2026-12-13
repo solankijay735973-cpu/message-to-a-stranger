@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -74,7 +75,7 @@ header {
 }
 .hero {
   text-align: center;
-  padding: 69px 0 44px;
+  padding: 69px 0 30px;
 }
 .orbit {
   width: 112px;
@@ -132,6 +133,36 @@ h1 span {
   font-size: 14px;
   max-width: 440px;
   margin: auto;
+}
+.live-counter {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 35px;
+  padding: 12px 20px;
+  border: 1px solid rgba(180,160,255,.25);
+  border-radius: 30px;
+  background: rgba(30,35,67,.65);
+  box-shadow: 0 0 25px rgba(143,111,255,.10);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #e9e2ff;
+  font-size: 13px;
+}
+.live-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  background: #71e5ae;
+  box-shadow: 0 0 12px #71e5ae;
+}
+.live-note {
+  color: var(--muted);
+  font-size: 10px;
+  text-align: center;
+  margin: -25px 0 32px;
 }
 .cards {
   display: grid;
@@ -276,7 +307,7 @@ footer {
   50% { transform: translateY(-10px) rotate(4deg); }
 }
 @media(max-width:650px) {
-  .hero { padding: 55px 0 35px; }
+  .hero { padding: 55px 0 30px; }
   .cards { grid-template-columns: 1fr; }
   .card { padding: 22px; }
   .header-note { font-size: 8px; }
@@ -310,6 +341,12 @@ footer {
         And somewhere in the world, someone is waiting to read your words.
       </p>
     </section>
+
+    <div class="live-counter" aria-live="polite">
+      <span class="live-dot"></span>
+      <span id="liveCount">Connecting to the universe...</span>
+    </div>
+    <div class="live-note">Approximate number of active visitors · Updates every minute</div>
 
     <section class="cards">
       <div class="card">
@@ -346,12 +383,13 @@ footer {
 </div>
 
 <script>
-  let visitorId = localStorage.getItem("mts_visitor_id");
+let visitorId = localStorage.getItem("mts_visitor_id");
 
 if (!visitorId) {
   visitorId = crypto.randomUUID();
   localStorage.setItem("mts_visitor_id", visitorId);
 }
+
 const input = document.getElementById("messageInput");
 const count = document.getElementById("count");
 const sendButton = document.getElementById("sendButton");
@@ -359,10 +397,43 @@ const receiveButton = document.getElementById("receiveButton");
 const sendStatus = document.getElementById("sendStatus");
 const receiveStatus = document.getElementById("receiveStatus");
 const receivedMessage = document.getElementById("receivedMessage");
+const liveCount = document.getElementById("liveCount");
 
 input.addEventListener("input", () => {
   count.textContent = input.value.length;
 });
+
+async function updatePresence() {
+  try {
+    const response = await fetch("/api/presence", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ visitorId }),
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error("Presence unavailable");
+    }
+
+    const data = await response.json();
+    const visitors = Number(data.count);
+
+    if (!Number.isFinite(visitors)) {
+      throw new Error("Invalid visitor count");
+    }
+
+    liveCount.textContent =
+      visitors + (visitors === 1
+        ? " stranger here right now"
+        : " strangers here right now");
+  } catch (error) {
+    liveCount.textContent = "You're part of the universe ✦";
+  }
+}
+
+updatePresence();
+setInterval(updatePresence, 60000);
 
 sendButton.addEventListener("click", async () => {
   const content = input.value.trim();
@@ -396,7 +467,7 @@ sendButton.addEventListener("click", async () => {
     input.value = "";
     count.textContent = "0";
     sendStatus.textContent =
-      "Your message has been sent for review. Thank you. ✦";
+      "Your message has entered the universe. Thank you. ✦";
   } catch (error) {
     sendStatus.textContent =
       error.message || "Something went wrong. Please try again.";
@@ -413,10 +484,9 @@ receiveButton.addEventListener("click", async () => {
 
   try {
     const response = await fetch(
-  "/api/messages/random?sender_id=" + encodeURIComponent(visitorId),
-  { cache: "no-store" }
-);
-  
+      "/api/messages/random?sender_id=" + encodeURIComponent(visitorId),
+      { cache: "no-store" }
+    );
 
     const data = await response.json();
 
@@ -426,9 +496,11 @@ receiveButton.addEventListener("click", async () => {
 
     receivedMessage.textContent = "“" + data.content + "”";
     receivedMessage.classList.remove("placeholder");
-    receiveStatus.textContent = "A little message, from somewhere in the world. ✦";
+    receiveStatus.textContent =
+      "A little message, from somewhere in the world. ✦";
   } catch (error) {
-    receivedMessage.textContent = "The universe is quiet for now. Try again soon.";
+    receivedMessage.textContent =
+      "The universe is quiet for now. Try again soon.";
     receivedMessage.classList.add("placeholder");
     receiveStatus.textContent = error.message || "Please try again.";
   } finally {
@@ -438,4 +510,3 @@ receiveButton.addEventListener("click", async () => {
 </script>
 </body>
 </html>
-
