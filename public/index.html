@@ -1,177 +1,433 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101827">
-  <title>Message to a Stranger</title>
-  <meta name="description" content="Leave a little kindness for someone you haven't met.">
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #101827;
-      color: #f8fafc;
-      min-height: 100vh;
-    }
-    header {
-      padding: 22px 7%;
-      border-bottom: 1px solid #293548;
-      font-weight: bold;
-      letter-spacing: .3px;
-    }
-    main {
-      width: min(680px, 90%);
-      margin: 65px auto;
-      text-align: center;
-    }
-    .tag {
-      color: #f5b86b;
-      font-size: 13px;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-    }
-    h1 {
-      font-family: Georgia, serif;
-      font-size: clamp(38px, 9vw, 62px);
-      line-height: 1.08;
-      margin: 20px 0;
-    }
-    .intro {
-      color: #b9c3d1;
-      line-height: 1.7;
-      font-size: 17px;
-    }
-    .panel {
-      background: #1c293b;
-      border: 1px solid #344257;
-      border-radius: 18px;
-      padding: 25px;
-      margin-top: 35px;
-      text-align: left;
-    }
-    label { display: block; margin-bottom: 12px; font-weight: bold; }
-    textarea {
-      width: 100%;
-      min-height: 145px;
-      padding: 15px;
-      border-radius: 10px;
-      border: 1px solid #526078;
-      background: #111c2c;
-      color: white;
-      font: inherit;
-      resize: vertical;
-    }
-    textarea:focus { outline: 2px solid #f5b86b; }
-    button {
-      width: 100%;
-      border: 0;
-      border-radius: 10px;
-      padding: 15px;
-      margin-top: 15px;
-      background: #f5b86b;
-      color: #182131;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    button.secondary {
-      background: transparent;
-      color: #f5b86b;
-      border: 1px solid #f5b86b;
-    }
-    button:disabled { opacity: .6; }
-    #status, #received {
-      color: #d7deea;
-      line-height: 1.6;
-      white-space: pre-wrap;
-    }
-    .note { color: #9eacbf; font-size: 12px; line-height: 1.5; }
-    footer {
-      text-align: center;
-      color: #9eacbf;
-      padding: 30px 15px;
-      font-size: 13px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101329">
+<meta name="description" content="Send a message into the universe. Discover a message from a stranger.">
+<title>Message to a Stranger — A Little Universe of Words</title>
+<style>
+:root {
+  --bg: #0b0e20;
+  --panel: rgba(30, 35, 67, .72);
+  --purple: #967cff;
+  --lavender: #c1b4ff;
+  --text: #f6f4ff;
+  --muted: #aaaac7;
+  --border: rgba(180, 160, 255, .19);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  background:
+    radial-gradient(ellipse at 15% 10%, rgba(102,72,210,.24), transparent 38%),
+    radial-gradient(ellipse at 85% 55%, rgba(46,91,190,.19), transparent 38%),
+    linear-gradient(145deg,#0b0e20,#13152e 55%,#0b1022);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: .22;
+  background-image: radial-gradient(#d5caff 1px,transparent 1px);
+  background-size: 43px 43px;
+  mask-image: linear-gradient(to bottom,black,transparent 85%);
+}
+.page {
+  width: min(100% - 36px, 900px);
+  margin: auto;
+  position: relative;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 25px 0;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 14px;
+  font-weight: 750;
+  letter-spacing: 1.8px;
+}
+.logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg,#a58aff,#5140a5);
+  box-shadow: 0 0 25px rgba(143,111,255,.35);
+  font-size: 16px;
+}
+.header-note {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+.hero {
+  text-align: center;
+  padding: 69px 0 44px;
+}
+.orbit {
+  width: 112px;
+  height: 112px;
+  margin: 0 auto 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 35% 30%,#c7b7ff,#8161ed 48%,#29205c 78%);
+  box-shadow: 0 0 40px rgba(139,109,255,.35),
+              inset -12px -15px 30px rgba(22,12,75,.45);
+  animation: float 5s ease-in-out infinite;
+  position: relative;
+}
+.orbit::before,.orbit::after {
+  content: "";
+  position: absolute;
+  border: 1px solid rgba(193,180,255,.42);
+  border-radius: 50%;
+  width: 145px;
+  height: 46px;
+  transform: rotate(-27deg);
+}
+.orbit::after {
+  transform: rotate(57deg);
+  width: 135px;
+  height: 52px;
+}
+.orbit span {
+  font-size: 39px;
+  text-shadow: 0 0 20px white;
+}
+.eyebrow {
+  color: var(--lavender);
+  font-size: 10px;
+  letter-spacing: 3px;
+  font-weight: 700;
+}
+h1 {
+  font-size: clamp(36px,7vw,62px);
+  line-height: 1.08;
+  letter-spacing: -2.5px;
+  margin: 17px auto;
+  max-width: 690px;
+}
+h1 span {
+  background: linear-gradient(100deg,#c4b5ff,#8d75ff,#8bc7ff);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.subtitle {
+  color: var(--muted);
+  line-height: 1.8;
+  font-size: 14px;
+  max-width: 440px;
+  margin: auto;
+}
+.cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 17px;
+  padding: 12px 0 55px;
+}
+.card {
+  border: 1px solid var(--border);
+  background: linear-gradient(145deg,rgba(43,48,87,.77),rgba(19,23,48,.84));
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 23px;
+  padding: 25px;
+  box-shadow: 0 18px 50px rgba(0,0,0,.18);
+  transition: transform .3s,border-color .3s,box-shadow .3s;
+}
+.card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(185,164,255,.42);
+  box-shadow: 0 20px 55px rgba(91,69,190,.14);
+}
+.card-label {
+  color: var(--lavender);
+  font-size: 10px;
+  letter-spacing: 2px;
+  font-weight: 750;
+}
+.card h2 {
+  font-size: 22px;
+  letter-spacing: -.6px;
+  margin: 13px 0 9px;
+}
+.card p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.65;
+  margin: 0 0 20px;
+}
+textarea {
+  width: 100%;
+  min-height: 145px;
+  resize: vertical;
+  border: 1px solid var(--border);
+  background: rgba(8,11,29,.55);
+  border-radius: 13px;
+  padding: 15px;
+  color: white;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  outline: none;
+}
+textarea:focus {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px rgba(150,124,255,.12);
+}
+textarea::placeholder { color: #777995; }
+.counter {
+  text-align: right;
+  color: #8586a7;
+  font-size: 11px;
+  margin: 8px 2px 14px;
+}
+button {
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  padding: 15px 13px;
+  color: white;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: .6px;
+  background: linear-gradient(110deg,#9478ff,#7255df);
+  box-shadow: 0 8px 25px rgba(116,82,230,.25);
+  cursor: pointer;
+  transition: transform .2s,filter .2s;
+}
+button:hover { filter: brightness(1.12); transform: translateY(-2px); }
+button:active { transform: scale(.98); }
+button:disabled { opacity: .6; cursor: wait; transform: none; }
+.receive-card {
+  display: flex;
+  flex-direction: column;
+}
+.message-box {
+  flex: 1;
+  min-height: 145px;
+  padding: 19px;
+  border: 1px solid rgba(164,145,255,.17);
+  background: rgba(8,11,29,.5);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #e6e0ff;
+  font-family: Georgia,serif;
+  font-size: 19px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  margin-bottom: 15px;
+}
+.message-box.placeholder {
+  color: #8889a8;
+  font-family: inherit;
+  font-size: 13px;
+}
+.secondary {
+  background: linear-gradient(110deg,#4e5b9d,#394879);
+  box-shadow: 0 8px 25px rgba(50,75,150,.2);
+}
+.status {
+  min-height: 20px;
+  margin: 12px 2px 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--lavender);
+}
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg,transparent,var(--border),transparent);
+}
+.quote {
+  text-align: center;
+  padding: 22px 0 55px;
+  color: #b9b0e5;
+  font-family: Georgia,serif;
+  font-size: 19px;
+  font-style: italic;
+}
+footer {
+  text-align: center;
+  padding: 23px 0 30px;
+  color: #777995;
+  font-size: 11px;
+  letter-spacing: .5px;
+}
+@keyframes float {
+  0%,100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-10px) rotate(4deg); }
+}
+@media(max-width:650px) {
+  .hero { padding: 55px 0 35px; }
+  .cards { grid-template-columns: 1fr; }
+  .card { padding: 22px; }
+  .header-note { font-size: 8px; }
+  h1 { letter-spacing: -1.6px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
 </head>
 <body>
-  <header>✉ Message to a Stranger</header>
+<div class="page">
+  <header>
+    <div class="brand">
+      <div class="logo">✦</div>
+      <span>MESSAGE TO A STRANGER</span>
+    </div>
+    <div class="header-note">A LITTLE UNIVERSE OF WORDS</div>
+  </header>
 
   <main>
-    <div class="tag">A little kindness travels far</div>
-    <h1>Somewhere, a stranger needs your words.</h1>
-    <p class="intro">
-      Leave a message for someone you've never met.
-      Somewhere in the world, someone may need to read it.
-    </p>
-
-    <section class="panel">
-      <label for="message">Write a message for a stranger</label>
-      <textarea id="message" maxlength="500"
-        placeholder="Maybe someone needs to hear something kind today..."></textarea>
-      <p class="note">Maximum 500 characters. Don't include personal contact details.</p>
-      <button id="send">Send my message</button>
-      <p id="status" role="status"></p>
+    <section class="hero">
+      <div class="orbit"><span>✧</span></div>
+      <div class="eyebrow">ONE WORLD · MILLIONS OF STORIES</div>
+      <h1>A stranger. A message.<br><span>A moment.</span></h1>
+      <p class="subtitle">
+        Somewhere in the world, someone has something to tell you.
+        And somewhere in the world, someone is waiting to read your words.
+      </p>
     </section>
 
-    <section class="panel">
-      <h2>Receive a message</h2>
-      <p class="intro">A few words from someone you haven't met.</p>
-      <button class="secondary" id="receive">Find me a message</button>
-      <p id="received" role="status"></p>
+    <section class="cards">
+      <div class="card">
+        <div class="card-label">01 / SEND INTO THE UNIVERSE</div>
+        <h2>Leave a little light.</h2>
+        <p>Write a thought, a secret, a wish, or something someone out there might need to hear.</p>
+        <textarea id="messageInput" maxlength="500"
+          placeholder="If a stranger could hear one thing from you today..."></textarea>
+        <div class="counter"><span id="count">0</span> / 500</div>
+        <button id="sendButton">TRANSMIT MESSAGE ↗</button>
+        <div class="status" id="sendStatus" aria-live="polite"></div>
+      </div>
+
+      <div class="card receive-card">
+        <div class="card-label">02 / RECEIVE FROM THE WORLD</div>
+        <h2>A signal for you.</h2>
+        <p>Someone, somewhere, left these words. Maybe they found their way to you for a reason.</p>
+        <div class="message-box placeholder" id="receivedMessage" aria-live="polite">
+          Your next little moment is waiting beyond the stars.
+        </div>
+        <button class="secondary" id="receiveButton">DISCOVER A STRANGER'S MESSAGE ✦</button>
+        <div class="status" id="receiveStatus" aria-live="polite"></div>
+      </div>
     </section>
+
+    <div class="divider"></div>
+    <div class="quote">"Sometimes, a few words from a stranger are enough."</div>
   </main>
 
   <footer>
-    Made for strangers, with kindness. · Messages are reviewed before sharing.
+    NO PROFILES. NO FOLLOWERS. JUST WORDS BETWEEN STRANGERS.<br><br>
+    MADE FOR THE MOMENTS THAT CONNECT US.
   </footer>
+</div>
 
-  <script>
-    const sendButton = document.getElementById("send");
-    const receiveButton = document.getElementById("receive");
-    const messageInput = document.getElementById("message");
-    const statusText = document.getElementById("status");
-    const receivedText = document.getElementById("received");
+<script>
+const input = document.getElementById("messageInput");
+const count = document.getElementById("count");
+const sendButton = document.getElementById("sendButton");
+const receiveButton = document.getElementById("receiveButton");
+const sendStatus = document.getElementById("sendStatus");
+const receiveStatus = document.getElementById("receiveStatus");
+const receivedMessage = document.getElementById("receivedMessage");
 
-    sendButton.addEventListener("click", async () => {
-      const content = messageInput.value.trim();
-      if (!content) {
-        statusText.textContent = "Please write a message first.";
-        return;
-      }
-      sendButton.disabled = true;
-      statusText.textContent = "Sending...";
-      try {
-        const response = await fetch("/api/messages", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ content })
-        });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || "Could not send.");
-        messageInput.value = "";
-        statusText.textContent = "Your message has been submitted for review. Thank you. ❤️";
-      } catch (error) {
-        statusText.textContent = "Not connected yet. We'll finish setting up message delivery soon.";
-      } finally {
-        sendButton.disabled = false;
-      }
+input.addEventListener("input", () => {
+  count.textContent = input.value.length;
+});
+
+sendButton.addEventListener("click", async () => {
+  const content = input.value.trim();
+
+  if (!content) {
+    sendStatus.textContent = "Write a little something first. ✦";
+    return;
+  }
+
+  if (content.length > 500) {
+    sendStatus.textContent = "Your message is too long.";
+    return;
+  }
+
+  sendButton.disabled = true;
+  sendStatus.textContent = "Sending your words into the universe...";
+
+  try {
+    const response = await fetch("/api/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ content })
     });
 
-    receiveButton.addEventListener("click", async () => {
-      receivedText.textContent = "Looking for a message...";
-      try {
-        const response = await fetch("/api/messages/random");
-        const result = await response.json();
-        if (!response.ok) throw new Error("No message available.");
-        receivedText.textContent = result.content || "No approved messages are available yet. Please try again later.";
-      } catch {
-        receivedText.textContent = "Message delivery will be available once setup is complete.";
-      }
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Could not send your message.");
+    }
+
+    input.value = "";
+    count.textContent = "0";
+    sendStatus.textContent =
+      "Your message has been sent for review. Thank you. ✦";
+  } catch (error) {
+    sendStatus.textContent =
+      error.message || "Something went wrong. Please try again.";
+  } finally {
+    sendButton.disabled = false;
+  }
+});
+
+receiveButton.addEventListener("click", async () => {
+  receiveButton.disabled = true;
+  receiveStatus.textContent = "Searching the universe...";
+  receivedMessage.textContent = "Listening for a signal...";
+  receivedMessage.classList.add("placeholder");
+
+  try {
+    const response = await fetch("/api/messages/random", {
+      cache: "no-store"
     });
-  </script>
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "No message found just yet.");
+    }
+
+    receivedMessage.textContent = "“" + data.content + "”";
+    receivedMessage.classList.remove("placeholder");
+    receiveStatus.textContent = "A little message, from somewhere in the world. ✦";
+  } catch (error) {
+    receivedMessage.textContent = "The universe is quiet for now. Try again soon.";
+    receivedMessage.classList.add("placeholder");
+    receiveStatus.textContent = error.message || "Please try again.";
+  } finally {
+    receiveButton.disabled = false;
+  }
+});
+</script>
 </body>
 </html>
+
