@@ -346,6 +346,12 @@ footer {
 </div>
 
 <script>
+  let visitorId = localStorage.getItem("mts_visitor_id");
+
+if (!visitorId) {
+  visitorId = crypto.randomUUID();
+  localStorage.setItem("mts_visitor_id", visitorId);
+}
 const input = document.getElementById("messageInput");
 const count = document.getElementById("count");
 const sendButton = document.getElementById("sendButton");
