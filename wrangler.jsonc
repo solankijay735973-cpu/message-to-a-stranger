@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "message-to-a-stranger",
   "main": "src/worker.js",
-  "compatibility_date": "2026-12-14",
+  "compatibility_date": "2026-12-13",
   "workers_dev": true,
   "assets": {
     "directory": "./public",
