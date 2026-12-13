@@ -1,13 +1,18 @@
-
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-    "name": "message-to-a-stranger",
-      "main": "src/worker.js",
-        "compatibility_date": "2026-12-14",
-          "workers_dev": true,
-            "assets": {
-                "directory": "./public",
-                    "binding": "ASSETS"
-                      }
-                      }
-                      
+  "name": "message-to-a-stranger",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-14",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "message-to-a-stranger",
+      "database_id": "4e210e83-8e38-46b5-ab0e-1450c1ce37ad"
+    }
+  ]
+}
