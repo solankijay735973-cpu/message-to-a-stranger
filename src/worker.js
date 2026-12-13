@@ -22,8 +22,20 @@ export default {
           );
         }
 
+        // Basic protection against sharing personal contact details.
+        const hasEmail = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i.test(content);
+        const hasLink = /\b(?:https?:\/\/|www\.)\S+/i.test(content);
+        const hasPhone = /(?:\+?\d[\d\s().-]{7,}\d)/.test(content);
+
+        if (hasEmail || hasLink || hasPhone) {
+          return Response.json(
+            { error: "Please keep personal contact details and links out of messages." },
+            { status: 400, headers }
+          );
+        }
+
         await env.DB.prepare(
-          "INSERT INTO messages (content) VALUES (?)"
+          "INSERT INTO messages (content, status, approved_at) VALUES (?, 'approved', CURRENT_TIMESTAMP)"
         ).bind(content).run();
 
         return Response.json(
@@ -32,7 +44,7 @@ export default {
         );
       } catch {
         return Response.json(
-          { error: "Could not submit message." },
+          { error: "Could not submit message. Please try again." },
           { status: 400, headers }
         );
       }
@@ -45,7 +57,7 @@ export default {
 
       if (!message) {
         return Response.json(
-          { error: "No approved messages are available yet." },
+          { error: "No messages are available yet. Be the first to send one!" },
           { status: 404, headers }
         );
       }
