@@ -42,10 +42,7 @@ export default {
           "INSERT INTO messages (content, status, approved_at, sender_id) VALUES (?, 'approved', CURRENT_TIMESTAMP, ?)"
         ).bind(content, senderId).run();
 
-        return Response.json(
-          { success: true },
-          { status: 201, headers }
-        );
+        return Response.json({ success: true }, { status: 201, headers });
       } catch {
         return Response.json(
           { error: "Could not submit message. Please try again." },
@@ -79,11 +76,42 @@ export default {
       return Response.json(message, { headers });
     }
 
+    if (url.pathname === "/api/presence" && request.method === "POST") {
+      try {
+        const body = await request.json();
+        const visitorId = body.visitorId;
+
+        if (typeof visitorId !== "string" ||
+            !/^[a-zA-Z0-9-]{20,50}$/.test(visitorId)) {
+          return Response.json(
+            { error: "Invalid visitor ID." },
+            { status: 400, headers }
+          );
+        }
+
+        await env.DB.prepare(
+          "INSERT INTO active_visitors (visitor_id, last_seen) VALUES (?, unixepoch()) ON CONFLICT(visitor_id) DO UPDATE SET last_seen = unixepoch()"
+        ).bind(visitorId).run();
+
+        await env.DB.prepare(
+          "DELETE FROM active_visitors WHERE last_seen < unixepoch() - 150"
+        ).run();
+
+        const result = await env.DB.prepare(
+          "SELECT COUNT(*) AS count FROM active_visitors WHERE last_seen >= unixepoch() - 150"
+        ).first();
+
+        return Response.json({ count: result.count }, { headers });
+      } catch {
+        return Response.json(
+          { error: "Presence update failed." },
+          { status: 500, headers }
+        );
+      }
+    }
+
     if (url.pathname.startsWith("/api/")) {
-      return Response.json(
-        { error: "Not found." },
-        { status: 404, headers }
-      );
+      return Response.json({ error: "Not found." }, { status: 404, headers });
     }
 
     return env.ASSETS.fetch(request);
