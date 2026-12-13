@@ -416,7 +416,7 @@ receiveButton.addEventListener("click", async () => {
   "/api/messages/random?sender_id=" + encodeURIComponent(visitorId),
   { cache: "no-store" }
 );
-    });
+  
 
     const data = await response.json();
 
